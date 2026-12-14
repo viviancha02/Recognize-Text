@@ -10,3 +10,224 @@ body {
 canvas {
   display: block;
 }
+
+/* ── 분석 근거 패널 (단어를 분석하면 왼쪽 위에 나타남) ── */
+#info {
+  position: fixed;
+  top: 22px;
+  left: 24px;
+  width: min(370px, calc(100vw - 48px));
+  max-height: min(74vh, 680px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px 16px 12px;
+  background: rgba(7, 13, 30, 0.86);
+  border: 1px solid rgba(124, 150, 210, 0.28);
+  border-radius: 10px;
+  color: #c7d2ea;
+  font: 12px/1.55 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  z-index: 10;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 150, 210, 0.35) transparent;
+}
+
+#info[hidden] {
+  display: none;
+}
+
+.info-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #7b89a9;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.info-close:hover {
+  color: #ffffff;
+  background: rgba(124, 150, 210, 0.15);
+}
+
+.info-meta a {
+  color: #c6d4f2;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(124, 150, 210, 0.3);
+}
+
+.info-meta a:hover {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.info-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding-right: 26px;
+}
+
+.info-word {
+  color: #f2f5fc;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.badge {
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.badge.pos {
+  color: #f4f7ff;
+  border-color: rgba(230, 238, 255, 0.5);
+  background: rgba(230, 238, 255, 0.12);
+}
+
+.badge.neg {
+  color: #ff8f98;
+  border-color: rgba(255, 110, 122, 0.45);
+  background: rgba(255, 110, 122, 0.12);
+}
+
+.badge.neu {
+  color: #aeb9d6;
+  border-color: rgba(160, 175, 210, 0.35);
+  background: rgba(160, 175, 210, 0.1);
+}
+
+.info-meta {
+  margin: 2px 0;
+  color: #8e9cbd;
+  font-size: 11px;
+}
+
+.info-reason {
+  margin: 10px 0 6px;
+  color: #dfe6f7;
+}
+
+.info-note {
+  margin: 10px 0 0;
+  color: #7b89a9;
+  font-size: 10.5px;
+}
+
+.info-sources {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: src;
+  border-top: 1px solid rgba(124, 150, 210, 0.18);
+}
+
+.info-sources li {
+  position: relative;
+  counter-increment: src;
+  padding: 8px 0 8px 22px;
+  border-bottom: 1px solid rgba(124, 150, 210, 0.12);
+}
+
+.info-sources li::before {
+  content: counter(src);
+  position: absolute;
+  left: 0;
+  top: 8px;
+  color: #5f7199;
+  font-size: 10px;
+}
+
+.info-sources a {
+  color: #dbe4f8;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(124, 150, 210, 0.3);
+}
+
+.info-sources a:hover {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.ctx-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 5px;
+  border: 1px solid;
+  border-radius: 3px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.ctx-tag.pos {
+  color: #eef3ff;
+  border-color: rgba(230, 238, 255, 0.4);
+}
+
+.ctx-tag.neg {
+  color: #ff8f98;
+  border-color: rgba(255, 110, 122, 0.45);
+}
+
+.ctx-tag.neu {
+  color: #9eabc9;
+  border-color: rgba(160, 175, 210, 0.3);
+}
+
+.ctx-meta {
+  margin-top: 2px;
+  color: #7b89a9;
+  font-size: 10.5px;
+}
+
+.ctx-text {
+  margin-top: 3px;
+  color: #93a2c4;
+  font-size: 11px;
+}
+
+.info-loading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.info-loading b {
+  color: #eef2fb;
+  font-weight: 600;
+}
+
+.info-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #9fb4ff;
+  animation: info-pulse 1s ease-in-out infinite;
+}
+
+@keyframes info-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}

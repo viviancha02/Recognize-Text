@@ -57,8 +57,11 @@ server.mount_proc "/" do |req, res|
     if file.start_with?(ROOT) && File.file?(file)
       res["Content-Type"] =
         case File.extname(file)
+        when ".html" then "text/html; charset=utf-8"
         when ".js" then "application/javascript; charset=utf-8"
         when ".css" then "text/css; charset=utf-8"
+        when ".json" then "application/json; charset=utf-8"
+        when ".onnx" then "application/octet-stream"
         else "application/octet-stream"
         end
       res.body = File.binread(file)
