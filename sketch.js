@@ -66,17 +66,6 @@ function draw() {
 
 // 파티클이나 바깥을 클릭했을 때
 function mousePressed(event) {
-  if (event && event.target && event.target.closest && event.target.closest("#info")) return;
-
-  // 단어 파티클을 클릭하면 그 단어의 분석 근거를 다시 보여 줍니다.
-  for (let i = words.length - 1; i >= 0; i--) {
-    const p = words[i];
-    if (dist(mouseX, mouseY, p.x, p.y) < 34 && window.RecognizeText) {
-      window.RecognizeText.showResult(p.result);
-      return;
-    }
-  }
-
   input.elt.blur(); // 바깥을 클릭하면 커서를 숨깁니다
 }
 
@@ -97,10 +86,8 @@ async function submit() {
   analyzing = true;
   try {
     const result = await window.RecognizeText.analyzeWord(word);
-    // 데이터가 충분하고 판단이 확실할 때만 파티클을 만듭니다.
-    if (result && result.status === "ok") {
-      words.push(new Word(result));
-    }
+    // 판단 보류나 데이터 부족이어도 점수를 기준으로 파티클을 만듭니다.
+    if (result) words.push(new Word(result));
   } finally {
     analyzing = false;
   }
@@ -111,7 +98,9 @@ class Word {
   constructor(result) {
     this.result = result;
     this.word = result.word;
-    this.score = result.score; // -1.0 ~ +1.0
+    // 불확실한 문맥은 원점수, 데이터 없음/모델 실패는 중립(0)으로 둡니다.
+    this.score = Number.isFinite(result.score) ? result.score :
+      Number.isFinite(result.rawScore) ? result.rawScore : 0;
     this.negative = this.score < 0;
 
     // 글자 크기는 작고 얇게. 벽에 부딪힐 때 글자 전체가 화면 안에 있도록
@@ -137,7 +126,7 @@ class Word {
 
       // 상대가 긍정(하양)이면 끌어당김(+), 부정(빨강)이면 밀어냄(-).
       // 감성 점수의 절댓값이 클수록 힘이 세집니다.
-      const pull = other.score > 0 ? 1 : -1;
+      const pull = other.score > 0 ? 1 : other.score < 0 ? -1 : 0;
       const force = pull * 0.55 * abs(other.score);
       this.vx += (dx / d) * force * (40 / d);
       this.vy += (dy / d) * force * (40 / d);
@@ -190,7 +179,12 @@ class Word {
     textAlign(CENTER, CENTER);
     textSize(18);
     textStyle(NORMAL); // 얇은 글씨
-    fill(this.negative ? color(255, 96, 108) : color(242, 245, 252)); // 부정: 빨강 / 긍정: 하양
+    const ink = this.score < 0
+      ? color(255, 96, 108) // 조금이라도 부정 쪽이면 빨강
+      : this.score > 0
+        ? color(242, 245, 252) // 조금이라도 긍정 쪽이면 하양
+        : color(165, 174, 195); // 데이터가 없거나 정확히 0이면 중립 회색
+    fill(ink);
     text(this.word, this.x, this.y);
   }
 }

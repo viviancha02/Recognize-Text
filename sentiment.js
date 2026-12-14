@@ -17,13 +17,11 @@ const MODEL_DESC = "한국어 ELECTRA 감성 분류 (2-class · int8 ONNX · Tra
 const WIKI_API = "https://ko.wikipedia.org/w/api.php";
 
 const MAX_CONTEXTS = 12; // 한 번에 분석할 최대 문맥 수
-const NEUTRAL_BAND = 0.5; // |긍정확률 - 부정확률| < 0.5 이면 중립으로 봄
 const MIN_CONTEXTS = 3; // 점수를 내기 위한 최소 문맥 수
 const MIN_POLARIZED = 3; // 긍정/부정으로 판단된 최소 문맥 수
 const MIN_ABS_SCORE = 0.3; // 평균 점수의 최소 크기
 const MIN_AGREEMENT = 0.6; // 긍정/부정 중 더 많은 쪽의 비율
 
-const infoEl = document.getElementById("info");
 let classifierPromise = null;
 let progressHandler = null;
 
@@ -49,12 +47,7 @@ function fmtSigned(value) {
 }
 
 function showStatus(title, detail) {
-  infoEl.hidden = false;
-  infoEl.innerHTML =
-    '<div class="info-loading">' +
-    '<span class="info-dot"></span>' +
-    "<div><b>" + esc(title) + "</b><div>" + esc(detail || "") + "</div></div>" +
-    "</div>";
+  // 진행 상황이나 분석 설명은 화면에 표시하지 않습니다.
 }
 
 function sourceTag(context) {
@@ -90,7 +83,8 @@ function sourceList(contexts) {
 
 // 결과 패널 (단어 파티클을 클릭해도 다시 볼 수 있음)
 function showResult(result) {
-  infoEl.hidden = false;
+  // 분석 결과를 설명하는 창은 작품 화면에 표시하지 않습니다.
+  return;
 
   if (result.status === "invalid") {
     infoEl.innerHTML =
@@ -303,8 +297,8 @@ async function classify(contexts, word) {
     contexts[i].pNeg = 1 - pPos;
     contexts[i].signed = signed;
     contexts[i].polarity =
-      signed >= NEUTRAL_BAND ? "positive" :
-      signed <= -NEUTRAL_BAND ? "negative" : "neutral";
+      signed > 0 ? "positive" :
+      signed < 0 ? "negative" : "neutral";
   }
 }
 
@@ -318,9 +312,8 @@ function aggregate(word, contexts, extras) {
 
   // 중립 문맥은 점수를 0 쪽으로 끌어내리지 않도록, 긍정/부정으로
   // 판단된 문맥만 모아 평균을 냅니다.
-  const judged = contexts.filter((c) => c.polarity !== "neutral");
-  const rawScore = judged.length
-    ? judged.reduce((sum, c) => sum + c.signed, 0) / judged.length
+  const rawScore = contexts.length
+    ? contexts.reduce((sum, c) => sum + c.signed, 0) / contexts.length
     : 0;
 
   let status = "ok";
@@ -343,7 +336,8 @@ function aggregate(word, contexts, extras) {
     word,
     status,
     reason,
-    score: status === "ok" ? Number(rawScore.toFixed(3)) : null,
+    // 불확실해도 실제 계산된 점수는 파티클의 극성·힘으로 사용합니다.
+    score: rawScore,
     rawScore,
     contexts,
     counts: {
@@ -402,6 +396,8 @@ async function analyzeWord(raw) {
       word,
       status: "insufficient",
       reason: "이 단어가 포함된 한국어 뉴스 문맥이나 위키백과 문장을 찾지 못했습니다.",
+      score: 0,
+      rawScore: 0,
       contexts: [],
       counts: { total: 0, positive: 0, negative: 0, neutral: 0, news: 0, wiki: 0 },
       newsCount: 0,
@@ -421,6 +417,8 @@ async function analyzeWord(raw) {
       word,
       status: "error",
       reason: "한국어 감성 모델을 불러오지 못했습니다. (" + (error.message || "알 수 없는 오류") + ")",
+      score: 0,
+      rawScore: 0,
     };
     showResult(result);
     return result;
@@ -436,13 +434,6 @@ async function analyzeWord(raw) {
 }
 
 // 패널 닫기 / ESC 로 닫기
-infoEl.addEventListener("click", (event) => {
-  if (event.target.closest(".info-close")) infoEl.hidden = true;
-});
-window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") infoEl.hidden = true;
-});
-
 // sketch.js 에서 사용할 수 있도록 공개
 window.RecognizeText = {
   analyzeWord,
